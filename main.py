@@ -1,0 +1,3 @@
+from backend.processed_news_db import initialize_db
+# ... existing imports ...
+initialize_db() 
