@@ -290,12 +290,6 @@ MIT License - см. [LICENSE](LICENSE) файл для деталей.
 
 ## 📞 Поддержка
 
-- 🐛 **Bugs**: [GitHub Issues](https://github.com/your-org/autoposter/issues)
-- 💡 **Features**: [GitHub Discussions](https://github.com/your-org/autoposter/discussions)
-- 📧 **Email**: team@autoposter.local
-
----
-
 <p align="center">
-  <em>Built with ❤️ for automated content publishing</em>
+  <em>Built magish </em>
 </p>
