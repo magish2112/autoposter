@@ -1,102 +1,301 @@
-# Autoposter
+# 🚀 Autoposter 2.0
 
-Autoposter — это система автоматизированного постинга новостей, разработанная для облегчения процесса сбора, обработки и публикации новостного контента на сайте WordPress. Проект интегрирует несколько компонентов: сбор источников новостей, извлечение полного контента, автоматический перевод, загрузку изображений и публикацию новостей.
+[![CI/CD](https://github.com/your-org/autoposter/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/autoposter/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/your-org/autoposter/branch/main/graph/badge.svg)](https://codecov.io/gh/your-org/autoposter)
+[![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## Структура проекта
+**Production-ready система автоматизированного постинга новостей из RSS источников в WordPress**
 
-### Backend
-- **config.py**
-  - Настройки проекта, конфигурация переменных окружения и путей к данным (например, файл источников).
-  - Определяет параметры для подключения к WordPress, шифрования и т.д.
-- **api.py**
-  - Основной модуль API, реализующий REST эндпоинты для управления источниками, статусом автопостинга и статистикой.
-- **auth.py**
-  - Blueprint для маршрутов регистрации, аутентификации и проверки существования пользователя с использованием JWT.
-- **db.py**
-  - Модуль для работы с SQLite базой данных (управление публикациями и статистикой).
-- **wp_settings.py**
-  - Модуль для управления настройками WordPress (категории, статус публикаций и пр.).
-- **create_test_post.py**
-  - Скрипт для тестовой публикации поста, полезный для отладки работы автопостинга.
-- **encrypted_users.py**
-  - Модуль для шифрования и дешифрования данных пользователей.
-- **sources.txt**
-  - Файл, содержащий список URL RSS источников новостей.
-- **main.py**
-  - Точка входа для автопостинга новостей.
-- **Папка observers**:
-  - **data_collector.py** — сбор новостного контента с RSS источников. Поддерживает использование Pyppeteer для динамических страниц.
-  - **wordpress_poster.py** — публикация новостей на WordPress, включая обработку и загрузку изображений.
-  - **translator.py** — модуль для автоматического перевода текста через OpenRouter API.
-  - **validator.py** — валидация публикаций, проверка на дублирование заголовков и актуальность данных.
-  - **logger.py** — модуль логирования, обеспечивающий вывод информации и ошибок.
-  - **image_handler.py** — обработка изображений: скачивание, конвертация и загрузка в WordPress.
+## ✨ Возможности
 
-### Frontend
-- **index.html** — главная страница админ-панели с отображением статистики (количество публикаций, источников и уникальных источников).
-- **app.js** — основной скрипт для взаимодействия с API и обновления данных в реальном времени.
-- **login.html** и **login.js** — страница авторизации с регистрацией и входом пользователя.
-- **settings.html** и **settings.js** — интерфейс для управления настройками источников новостей (добавление, изменение URL и т.д.).
-- **style.css** — стили для фронтенда, обеспечивающие современный и удобный интерфейс.
+- 📡 **Автоматический сбор** новостей из RSS источников
+- 🌐 **Извлечение полного контента** статей (с поддержкой динамических страниц)
+- 🖼️ **Обработка изображений** и загрузка в WordPress Media Library
+- 🌍 **Автоматический перевод** через OpenRouter API (GPT)
+- 🔄 **Защита от дубликатов** через hash(title+content)
+- ⚡ **Retry-механика** при ошибках API
+- 📊 **Структурное логирование** с метриками
+- 🐳 **Docker** контейнеризация для production
+- 🔒 **Строгая типизация** и валидация данных
+- 🧪 **Комплексное тестирование** (unit + integration)
 
-### Тесты
-- **Тестовая директория (tests/)**:
-  - Тесты для проверки работы модулей публикации (например, `test_wordpress_poster.py`), сбора новостей (`test_data_collector.py`), а также других компонентов (например, `test_validator.py`, `test_main.py`).
-  - Позволяют убедиться в стабильной работе системы и корректности интеграций.
+## 🏗️ Архитектура
 
-## Запуск проекта
+Проект построен по принципам **чистой архитектуры** с разделением на слои:
 
-### Локальный запуск
-1. Установите зависимости:
+- **API Layer**: FastAPI роуты с автоматической документацией
+- **Services Layer**: Бизнес-логика (сбор, публикация, перевод)
+- **Clients Layer**: HTTP клиенты для внешних API (WordPress, OpenRouter)
+- **Models Layer**: Pydantic модели с валидацией
+- **Core Layer**: Конфигурация, логирование, менеджер хэшей
+
+[📖 Подробная архитектура](ARCHITECTURE.md)
+
+## 🚀 Быстрый старт
+
+### Docker (рекомендуется)
+
+1. **Клонируйте репозиторий:**
    ```bash
-   pip install -r requirements.txt
+   git clone https://github.com/your-org/autoposter.git
+   cd autoposter
    ```
-2. Создайте файл `.env` в корневой директории и заполните его, например:
-   ```
-   WORDPRESS_URL=https://texnar.net
-   WORDPRESS_USER=editor
-   WORDPRESS_APP_PASSWORD="your_password"
-   ENCRYPTION_KEY=your_encryption_key
-   SECRET_KEY=change_this_secret
-   RSS_SOURCES_FILE=backend/sources.txt
-   ```
-3. Запустите сервер:
+
+2. **Создайте .env файл:**
    ```bash
-   python -m backend.api
+   cp .env.example .env
+   # Отредактируйте с вашими настройками
    ```
 
-### Запуск с Docker
+3. **Запустите с Docker Compose:**
+   ```bash
+   docker-compose up --build
+   ```
 
-Проект включает Dockerfile и docker-compose.yml для контейнеризации. Используйте следующую команду для сборки и запуска контейнера:
+4. **Откройте веб-интерфейс:**
+   - API: http://localhost:8000
+   - Документация: http://localhost:8000/docs
+
+### Локальная установка
+
+1. **Требования:**
+   - Python 3.10+
+   - pip
+
+2. **Установка:**
+   ```bash
+   # Создайте виртуальное окружение
+   python -m venv venv
+   source venv/bin/activate  # Linux/Mac
+   # или
+   venv\Scripts\activate     # Windows
+
+   # Установите зависимости
+   pip install -e ".[dev]"
+   ```
+
+3. **Настройка:**
+   ```bash
+   # Создайте .env файл
+   export WORDPRESS_URL="https://your-wordpress-site.com"
+   export WORDPRESS_USER="your_username"
+   export WORDPRESS_APP_PASSWORD="your_app_password"
+   export OPENROUTER_API_KEY="your_openrouter_key"  # опционально
+   ```
+
+4. **Запуск:**
+   ```bash
+   python -m autoposter.main
+   ```
+
+## ⚙️ Конфигурация
+
+### Обязательные переменные окружения:
 
 ```bash
-docker-compose up --build
+WORDPRESS_URL=https://your-wordpress-site.com
+WORDPRESS_USER=your_wordpress_username
+WORDPRESS_APP_PASSWORD=your_wordpress_app_password
+SECRET_KEY=your_secret_key_for_jwt
 ```
 
-## Функциональные возможности
-
-- **Автоматический сбор новостей:** Чтение RSS источников, извлечение полного контента с использованием стандартного HTTP-запроса или Pyppeteer для динамических страниц.
-- **Автоматизированный перевод:** Перевод новостей с английского на русский через OpenRouter API с последующей обработкой результата.
-- **Публикация в WordPress:** Постинг новостей с поддержкой загрузки изображений, установки метаданных и управления публикационным статусом.
-- **Управление источниками:** Интуитивно понятный интерфейс для добавления и редактирования источников новостей через API и админ-панель.
-- **Безопасность:** Регистрация и авторизация пользователей с использованием JWT, шифрование данных пользователей.
-- **Логирование и отладка:** Логи сохраняются в папке `logs/`, что позволяет отслеживать работу системы и устранять ошибки.
-
-## Тестирование
-
-Для запуска тестов используйте команду:
+### Опциональные переменные:
 
 ```bash
+OPENROUTER_API_KEY=your_openrouter_api_key
+DEBUG=false
+MAX_NEWS_PER_SOURCE=10
+USE_PUPPETEER=false
+TRANSLATION_ENABLED=true
+MAX_RETRIES=3
+RETRY_DELAY=1.0
+```
+
+## 📡 API Использование
+
+### Получить статус
+```bash
+curl http://localhost:8000/api/status
+```
+
+### Запустить автопостинг
+```bash
+curl -X POST http://localhost:8000/api/run
+```
+
+### Получить статистику
+```bash
+curl http://localhost:8000/api/stats
+```
+
+### Обновить источники RSS
+```bash
+curl -X POST http://localhost:8000/api/sources \
+  -H "Content-Type: application/json" \
+  -d '{"sources": ["https://example.com/rss", "https://news.com/feed"]}'
+```
+
+### Полная документация API
+Доступна по адресу: http://localhost:8000/docs
+
+## 🧪 Тестирование
+
+```bash
+# Запуск всех тестов
 pytest
+
+# С coverage отчетом
+pytest --cov=autoposter --cov-report=html
+
+# Только unit-тесты
+pytest autoposter/tests/unit/
+
+# Только интеграционные тесты
+pytest autoposter/tests/integration/
 ```
 
-Это позволит проверить корректность работы ключевых модулей проекта, включая публикацию, сбор новостей и функциональность API.
+## 🐳 Docker команды
 
-## Контрибьюция
+```bash
+# Сборка образа
+docker build -t autoposter .
 
-- Проект разделен на backend, frontend и тестовую часть, что обеспечивает удобную модульную разработку и масштабирование.
-- При внесении изменений следите за прохождением тестов и обновляйте документацию, если изменяется функциональность.
+# Запуск в фоне
+docker-compose up -d
 
-## Заключение
+# Просмотр логов
+docker-compose logs -f autoposter
 
-Autoposter — мощное решение для автоматизации процесса публикации новостей. С его помощью можно эффективно собирать, обрабатывать и публиковать контент, минимизируя ручной труд и повышая оперативность доставки новостей на сайт WordPress. 
+# Остановка
+docker-compose down
+
+# Очистка
+docker system prune -a
+```
+
+## 🔧 Разработка
+
+### Установка для разработки
+```bash
+pip install -e ".[dev,browser]"
+```
+
+### Code Quality
+```bash
+# Форматирование
+black autoposter/
+isort autoposter/
+
+# Линтинг
+flake8 autoposter/
+
+# Типы
+mypy autoposter/
+```
+
+### Структура проекта
+```
+autoposter/
+├── api/                    # FastAPI роуты
+├── services/               # Бизнес-логика
+├── clients/                # API клиенты
+├── models/                 # Pydantic модели
+├── core/                   # Ядро приложения
+├── tests/                  # Тесты
+│   ├── unit/              # Unit-тесты
+│   └── integration/       # Интеграционные тесты
+└── main.py                # Точка входа
+```
+
+## 📊 Мониторинг
+
+### Логи
+Логи сохраняются в `logs/app.log` в структурированном формате JSON.
+
+### Метрики
+- Количество обработанных новостей
+- Статистика публикаций
+- Ошибки API
+- Время выполнения операций
+
+### Health Check
+```bash
+curl http://localhost:8000/health
+```
+
+## 🤝 Contributing
+
+Мы приветствуем вклад в развитие проекта!
+
+[📋 Руководство по внесению изменений](CONTRIBUTING.md)
+
+### Быстрый старт для контрибьюторов:
+1. Fork репозиторий
+2. Создайте feature branch
+3. Внесите изменения
+4. Напишите тесты
+5. Создайте Pull Request
+
+## 📈 Roadmap
+
+### v2.1 (следующая версия)
+- [ ] Redis для кэширования и очередей
+- [ ] PostgreSQL вместо SQLite
+- [ ] Webhook уведомления
+- [ ] Dashboard с графиками
+
+### Будущие возможности
+- [ ] Поддержка Telegram каналов
+- [ ] Интеграция с Twitter API
+- [ ] Многоязычный интерфейс
+- [ ] REST API для управления источниками
+- [ ] Prometheus метрики
+
+## 🐛 Troubleshooting
+
+### Распространенные проблемы:
+
+**Ошибка подключения к WordPress:**
+- Проверьте URL и учетные данные
+- Убедитесь, что Application Passwords включены в WordPress
+
+**Проблемы с Docker:**
+```bash
+# Очистка контейнеров
+docker-compose down -v
+docker system prune -a
+
+# Пересборка без кэша
+docker-compose build --no-cache
+```
+
+**Ошибки зависимостей:**
+```bash
+# Переустановка зависимостей
+pip uninstall autoposter
+pip install -e .
+```
+
+## 📄 Лицензия
+
+MIT License - см. [LICENSE](LICENSE) файл для деталей.
+
+## 🙏 Acknowledgments
+
+- [FastAPI](https://fastapi.tiangolo.com/) - современный веб-фреймворк
+- [Pydantic](https://pydantic-docs.helpmanual.io/) - валидация данных
+- [Tenacity](https://tenacity.readthedocs.io/) - retry логика
+- [Structlog](https://www.structlog.org/) - структурное логирование
+
+## 📞 Поддержка
+
+- 🐛 **Bugs**: [GitHub Issues](https://github.com/your-org/autoposter/issues)
+- 💡 **Features**: [GitHub Discussions](https://github.com/your-org/autoposter/discussions)
+- 📧 **Email**: team@autoposter.local
+
+---
+
+<p align="center">
+  <em>Built with ❤️ for automated content publishing</em>
+</p>
